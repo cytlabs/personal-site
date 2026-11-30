@@ -4,29 +4,25 @@
   "workYears": "7年",
   "blog": "https://blog.csdn.net/cyt0906",
   "summary": [
-    "2019 年起从事技术工作，具备 Web 全栈开发与服务器运维经验，能够独立完成网站需求梳理、页面开发、接口与数据库设计、部署上线及后续维护。",
-    "2024 年起开展自由职业与项目合作，直接对接业务负责人，负责 Web 应用开发、功能迭代及业务自动化，兼顾交付效率与运行稳定性。"
+    "2019 年起从事技术工作，具备 Web 开发、AI 应用和 DevOps 实践经验。独立建设过 Kubernetes、GitOps 和监控告警体系，也完成过 Web 应用的前后端开发与部署。",
+    "2024 年起开展自由职业与项目合作，直接对接业务负责人，参与达人营销、猎头招聘等业务的 AI 工作流建设，工作涵盖需求梳理、开发实现及运行维护。"
   ],
   "capabilities": [
     {
-      "label": "网站建设与前端开发",
-      "text": "HTML、CSS、JavaScript、TypeScript、React、Next.js、Vue；页面布局、响应式开发、组件复用及前后端接口联调。"
+      "label": "全栈开发",
+      "text": "React、Next.js、Vue、TypeScript；Python、Go、Gin、Django、FastAPI、Node.js。"
     },
     {
-      "label": "后端与数据库",
-      "text": "Python、Go、Gin、Django、FastAPI、Node.js；PostgreSQL、MySQL、Prisma、REST API、第三方服务集成。"
+      "label": "数据库与服务集成",
+      "text": "PostgreSQL、Prisma、REST API、第三方服务与云平台 API 集成。"
     },
     {
-      "label": "网站部署与维护",
-      "text": "Linux、Nginx、Docker、域名解析、HTTPS/SSL 证书配置、服务器部署、日志分析、故障排查、数据库备份及安全维护；AWS、阿里云。"
+      "label": "AI 应用与自动化",
+      "text": "Agent 开发与运行时、MCP、Skills、Dify、工作流编排、上下文管理（Context）、RAG、浏览器自动化。"
     },
     {
-      "label": "网站优化与交付",
-      "text": "了解站内 SEO 基础配置、页面语义化、静态资源优化及缓存等常见网站优化手段；具备需求沟通、功能迭代和技术文档整理能力。"
-    },
-    {
-      "label": "自动化与工程能力",
-      "text": "Kubernetes、VMware、GitLab CI、Argo CD、Kustomize、Prometheus、ELK；AI 辅助开发、Agent、MCP、工作流及浏览器自动化。"
+      "label": "部署与运维",
+      "text": "Linux、Docker、Kubernetes、VMware、GitLab CI、Argo CD、Kustomize、Prometheus、ELK、AWS、阿里云。"
     }
   ],
   "experiences": [
@@ -36,7 +32,7 @@
       "end": null,
       "description": "",
       "bullets": [
-        "承接 Web 开发与业务自动化项目，负责需求沟通、方案设计、前后端开发、部署上线和后续功能迭代。",
+        "承接 Web 开发与业务自动化项目，负责需求沟通、方案设计、开发和项目推进。",
         "独立对接达人营销及猎头业务负责人，梳理需求、资料流转、审核和反馈流程，将 AI 工具用于具体业务任务。",
         "在 YALA 合作中进行现场调研，根据业务人员的实际工作方式设计和调整协作流程。"
       ]
@@ -60,12 +56,33 @@
       "bullets": [
         "负责 Linux 服务器、虚拟化环境及中间件的日常运维，支持业务部署与运行故障排查。",
         "维护 Git、Jenkins、Ansible 等部署工具，参与 Prometheus 监控系统维护，支持应用发布与服务状态监测。",
-        "编写监控与自动化脚本，处理日常重复性运维任务，逐步积累部署自动化经验。",
-        "参与数据库备份脚本、监控告警及线上服务故障排查，支持业务系统稳定运行。"
+        "编写监控与自动化脚本，处理日常重复性运维任务，逐步积累部署自动化经验。"
       ]
     }
   ],
   "projects": [
+    {
+      "slug": "recruitment-delivery",
+      "title": "鼎链｜猎头招聘 AI 工作流",
+      "start": "2026",
+      "dateLabel": "2026 年",
+      "bullets": [
+        "独立对接企业负责人，梳理需求澄清、候选人寻找、简历评估、推荐、面试反馈及入职跟进流程，明确 AI 与业务人员的交接和审核职责。",
+        "将客户档案、找人标准、简历评估、推荐材料及面试报告等工作拆成可执行任务，设计关联岗位要求、候选资料和反馈的共享项目档案。",
+        "支持十余人的团队使用。根据项目记录，整理与协调用时减少约 40%，分析返工次数减少约 30%，任务衔接等待时间减少约 50%。"
+      ]
+    },
+    {
+      "slug": "creator-marketing-delivery",
+      "title": "YALA｜达人营销 AI 工作流",
+      "start": "2026",
+      "dateLabel": "2026 年",
+      "bullets": [
+        "梳理客户 Brief、运营寻找、候选审核、名单确认和反馈流程，将客户要求整理为统一的达人寻找说明。",
+        "使用 AI 辅助需求整理、达人搜索与核验，根据业务反馈调整筛选规则，保留人工审核和最终名单确认。",
+        "面向约 10 人的使用团队开展工作流建设，设计客户、项目、达人名单与反馈的关联，支持需求变更后的持续寻找和审核。"
+      ]
+    },
     {
       "slug": "multi-cloud-management",
       "title": "多云资源管理平台",
@@ -90,28 +107,6 @@
       ],
       "techStack": "Next.js、TypeScript、Redux Toolkit、Prisma、PostgreSQL、Pinata/IPFS",
       "codeUrl": "https://github.com/cytlabs/keysafe"
-    },
-    {
-      "slug": "creator-marketing-delivery",
-      "title": "YALA｜达人营销 AI 工作流",
-      "start": "2026",
-      "dateLabel": "2026 年",
-      "bullets": [
-        "梳理客户 Brief、运营寻找、候选审核、名单确认和反馈流程，将客户要求整理为统一的达人寻找说明。",
-        "使用 AI 辅助需求整理、达人搜索与核验，根据业务反馈调整筛选规则，保留人工审核和最终名单确认。",
-        "面向约 10 人的使用团队开展工作流建设，设计客户、项目、达人名单与反馈的关联，支持需求变更后的持续寻找和审核。"
-      ]
-    },
-    {
-      "slug": "recruitment-delivery",
-      "title": "鼎链｜猎头招聘 AI 工作流",
-      "start": "2026",
-      "dateLabel": "2026 年",
-      "bullets": [
-        "独立对接企业负责人，梳理需求澄清、候选人寻找、简历评估、推荐、面试反馈及入职跟进流程，明确 AI 与业务人员的交接和审核职责。",
-        "将客户档案、找人标准、简历评估、推荐材料及面试报告等工作拆成可执行任务，设计关联岗位要求、候选资料和反馈的共享项目档案。",
-        "支持十余人的团队使用。根据项目记录，整理与协调用时减少约 40%，分析返工次数减少约 30%，任务衔接等待时间减少约 50%。"
-      ]
     }
   ]
 }
