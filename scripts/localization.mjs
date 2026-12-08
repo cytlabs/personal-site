@@ -14,10 +14,12 @@ export function createLocalizer(dictionary, { base = '', origin = '', posts = {}
       const branded = key.match(/^(.*?)\s*·\s*夏目$/u);
       const reading = key.match(/^约 (\d+) 分钟$/u);
       const page = key.match(/^第 (\d+) 页$/u);
+      const articlePage = key.match(/^文章 · 第 (\d+) 页$/u);
       const copyright = key.match(/^© (\d{4}) 夏目$/u);
       if (branded) translated = `${text(branded[1])} · Xiamu`;
       else if (reading) translated = `${reading[1]} min read`;
       else if (page) translated = `Page ${page[1]}`;
+      else if (articlePage) translated = `${text('文章')} · Page ${articlePage[1]}`;
       else if (copyright) translated = `© ${copyright[1]} Xiamu`;
       else if (key.endsWith('的构想示意')) translated = `${text(key.slice(0, -5))} — concept illustration`;
       else if (/^[←→]\s*/u.test(key)) translated = key.match(/^[←→]\s*/u)[0] + text(key.replace(/^[←→]\s*/u, ''));
