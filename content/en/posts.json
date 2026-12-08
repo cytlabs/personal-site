@@ -273,5 +273,16 @@
       "Codex"
     ],
     "sourceHash": "3b86f41570bead61f32b93189a64b4dbf583de0e01b8dab9b1b3a46058607a01"
+  },
+  "manufactured-needs-and-ai-roi": {
+    "title": "From buying a car to enterprise AI transformation: beware of manufactured needs",
+    "summary": "From car features to enterprise AI transformation, reconsider real needs, costs and returns, and keep means in service of ends.",
+    "category": "Personal reflections",
+    "tags": [
+      "Consumption",
+      "AI",
+      "Return on investment"
+    ],
+    "sourceHash": "a50f566ff3432922e1683ca0dbef959067f5f471a86cf300816f526dff41fdcf"
   }
 }
