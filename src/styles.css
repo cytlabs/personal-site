@@ -324,14 +324,12 @@ html[lang=en] .about-aside{overflow-wrap:anywhere}
 }
 @media print{.language-switch{display:none!important}}
 
-.intro-actions{display:flex;align-items:center;flex-wrap:wrap;gap:14px 28px}
 .resume-section>p+p{margin-top:10px}
 .resume-entry p{margin:0;line-height:1.85}
 .resume-entry strong{font-weight:600}
 @media print{
  .resume-page .resume-entry p,.resume-page .resume-section>p{font-size:10pt;line-height:1.5}
 }
-.intro-actions .solid-link{font-size:.9375rem}
 .is-exploring .room-fallback{display:none}
 @media(min-width:621px) and (max-width:900px){
  .site-header{margin-inline:24px;gap:16px}
@@ -343,6 +341,4 @@ html[lang=en] .about-aside{overflow-wrap:anywhere}
  .about-aside{grid-template-columns:repeat(2,minmax(0,1fr))}
  .about-explore{overflow:hidden}
  .about-explore strong{text-wrap:balance}
- .home-intro h1{font-size:clamp(26px,8.9vw,36px)}
- .room-invitation p{text-wrap:balance}
 }

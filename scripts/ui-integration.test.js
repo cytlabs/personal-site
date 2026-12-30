@@ -33,6 +33,18 @@ test('phone workspace article renders its related article as a navigable link', 
   assert.ok(!doc.querySelector('.prose').textContent.includes(`](${destination})`));
 });
 
+test('homepage keeps the original introduction, numbered writing list and closing note', () => {
+  for (const prefix of ['', 'en/']) {
+    const home = documentAt(prefix);
+    assert.deepEqual([...home.querySelectorAll('main .page-shell > *')].map(el => el.className),
+      ['home-intro', 'now-line', 'home-section', 'closing-note']);
+    assert.ok(home.querySelector(`.home-intro > div > a.text-link[href="/${prefix}about/"]`));
+    assert.ok(home.querySelector(`.home-intro > .room-invitation[href="/${prefix}explore/"]`));
+    assert.equal(home.querySelector('.section-number').textContent, '01');
+    assert.equal(home.querySelectorAll('.home-section .post-row').length, 3);
+  }
+});
+
 test('the About page replaces standalone resume and case pages in both languages', () => {
   for (const prefix of ['', 'en/']) {
     assert.equal(fs.existsSync(path.join(output, prefix, 'cases')), false);

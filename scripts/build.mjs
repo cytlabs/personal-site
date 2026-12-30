@@ -20,7 +20,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const formatDate = date => date.replaceAll('-', '.');
 const arrow = '<span aria-hidden="true">↗</span>';
 const internalArrow = '<span aria-hidden="true">→</span>';
-const heading = (title, link, label) => `<div class="section-heading"><h2>${title}</h2>${link ? `<a class="text-link" href="${u(link)}">${label} ${internalArrow}</a>` : ''}</div>`;
+const heading = (n, title, link, label) => `<div class="section-heading"><h2><span class="section-number">${n}</span>${title}</h2>${link ? `<a class="text-link" href="${u(link)}">${label} ${internalArrow}</a>` : ''}</div>`;
 const mark = `<span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>`;
 const roomIcon = `<div class="room-icon" aria-hidden="true"><div class="tiny-back"></div><div class="tiny-side"></div><div class="tiny-floor"></div><div class="tiny-window"></div><div class="tiny-desk"></div><div class="tiny-book"></div><div class="tiny-plant"></div></div>`;
 
@@ -48,7 +48,7 @@ function postRow(p, index, search = false) {
 }
 function home(posts) {
   const selected = posts.filter(p => p.featured).sort((a, b) => a.featured - b.featured).slice(0, 3);
-  return layout({active:'/',body:`<div class="page-shell"><section class="home-intro"><div><p class="eyebrow"><span class="status-dot"></span> ${esc(site.role)}</p><h1>${site.intro.split('\n').map(esc).join('<br>')}</h1><p class="intro-copy">${esc(site.bio)}</p><div class="intro-actions"><a class="solid-link" href="${u('/about/')}">查看简历 ${internalArrow}</a></div></div><a class="room-invitation" href="${u('/explore/')}"><span class="invitation-label">A LITTLE DETOUR <span>↗</span></span>${roomIcon}<div><span class="room-invitation-title">来我的房间逛逛</span><p>换一种方式，认识这里的主人。</p></div><span class="invitation-tag">3D 探索 · 随意看看</span></a></section><div class="now-line"><span class="now-label">此刻</span><p>${esc(site.now)}</p><span class="now-decoration" aria-hidden="true">↳</span></div><section class="home-section">${heading('最近的文章','/blog/','全部文章')}<div class="post-list">${selected.map((p,i) => postRow(p,i)).join('')}</div></section><section class="closing-note"><span aria-hidden="true">✳</span><p>想法还会变，故事还在继续。<br><small>谢谢你来这里坐一会儿。</small></p><a href="${u('/about/')}#contact">打个招呼 ${arrow}</a></section></div>`});
+  return layout({active:'/',body:`<div class="page-shell"><section class="home-intro"><div><p class="eyebrow"><span class="status-dot"></span> 一个持续更新的个人角落</p><h1>${site.intro.split('\n').map(esc).join('<br>')}</h1><p class="intro-copy">${esc(site.bio)}</p><a class="text-link" href="${u('/about/')}">多了解我一点 ${internalArrow}</a></div><a class="room-invitation" href="${u('/explore/')}"><span class="invitation-label">A LITTLE DETOUR <span>↗</span></span>${roomIcon}<div><span class="room-invitation-title">来我的房间逛逛</span><p>换一种方式，认识这里的主人。</p></div><span class="invitation-tag">3D 探索 · 随意看看</span></a></section><div class="now-line"><span class="now-label">此刻</span><p>${esc(site.now)}</p><span class="now-decoration" aria-hidden="true">↳</span></div><section class="home-section">${heading('01','一些思考','/blog/','全部文章')}<div class="post-list">${selected.map((p,i) => postRow(p,i)).join('')}</div></section><section class="closing-note"><span aria-hidden="true">✳</span><p>想法还会变，故事还在继续。<br><small>谢谢你来这里坐一会儿。</small></p><a href="${u('/about/')}#contact">打个招呼 ${arrow}</a></section></div>`});
 }
 
 function listing(items, current, pages) {
