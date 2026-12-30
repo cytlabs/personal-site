@@ -8,7 +8,17 @@
       "permanent": true
     },
     {
+      "source": "/cases/:path*/",
+      "destination": "/resume/",
+      "permanent": true
+    },
+    {
       "source": "/en/cases/:path*",
+      "destination": "/en/resume/",
+      "permanent": true
+    },
+    {
+      "source": "/en/cases/:path*/",
       "destination": "/en/resume/",
       "permanent": true
     }
