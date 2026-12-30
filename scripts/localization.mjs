@@ -4,7 +4,7 @@ import markdown from '../markdown-renderer.js';
 const han = /[\u3400-\u9fff]/u;
 
 // English is generated at build time: it works without browser-side translation.
-export function createLocalizer(dictionary, { base = '', origin = '', posts = {}, cases = {} } = {}) {
+export function createLocalizer(dictionary, { base = '', origin = '', posts = {} } = {}) {
   const missing = new Set();
   function text(value) {
     if (!han.test(value)) return value.replace('Email：', 'Email: ');
@@ -21,7 +21,6 @@ export function createLocalizer(dictionary, { base = '', origin = '', posts = {}
       else if (page) translated = `Page ${page[1]}`;
       else if (articlePage) translated = `${text('文章')} · Page ${articlePage[1]}`;
       else if (copyright) translated = `© ${copyright[1]} Xiamu`;
-      else if (key.endsWith('的构想示意')) translated = `${text(key.slice(0, -5))} — concept illustration`;
       else if (/^[←→]\s*/u.test(key)) translated = key.match(/^[←→]\s*/u)[0] + text(key.replace(/^[←→]\s*/u, ''));
       else if (key.endsWith('的文章')) translated = `${text(key.slice(0, -3))}'s articles`;
     }
@@ -34,7 +33,7 @@ export function createLocalizer(dictionary, { base = '', origin = '', posts = {}
     if (!value.startsWith('/')) return value;
     const local = base && value.startsWith(base + '/') ? value.slice(base.length) : value;
     if (/^\/(?:assets|generated)\//u.test(local) || local.startsWith('/en/')) return base + local;
-    if (!/^\/(?:$|blog\/|cases\/|about\/|resume\/|explore\/|feed\.xml)/u.test(local)) return value;
+    if (!/^\/(?:$|blog\/|about\/|resume\/|explore\/|feed\.xml)/u.test(local)) return value;
     return `${base}/en${local}`;
   }
   function data(value) {
@@ -48,10 +47,9 @@ export function createLocalizer(dictionary, { base = '', origin = '', posts = {}
     const doc = dom.window.document;
     doc.documentElement.lang = 'en';
     const articleSlug = route.match(/^\/blog\/([^/]+)\/$/u)?.[1];
-    const caseSlug = route.match(/^\/cases\/([^/]+)\/$/u)?.[1];
-    if (articleSlug || (caseSlug && cases[caseSlug])) {
-      const article = articleSlug ? posts[articleSlug] : cases[caseSlug];
-      if (!article?.body) throw new Error(`Missing English content: ${articleSlug || caseSlug}`);
+    if (articleSlug) {
+      const article = posts[articleSlug];
+      if (!article?.body) throw new Error(`Missing English content: ${articleSlug}`);
       const prose = doc.querySelector('.prose');
       const originalHeadings = [...prose.querySelectorAll('h2, h3')];
       const controls = [...prose.children].filter(element => element.matches('.article-end, .next-article, script[src]'));

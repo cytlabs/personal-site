@@ -16,7 +16,7 @@ test('site origin rejects credentials and non-origin URLs', () => {
 test('SEO output uses public routes and escapes article JSON against script injection', t => {
   const distDir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-seo-'));
   t.after(() => fs.rmSync(distDir, { recursive: true, force: true }));
-  for (const dir of ['', 'blog', 'about', 'cases', 'blog/hello']) {
+  for (const dir of ['', 'blog', 'about', 'resume', 'blog/hello']) {
     fs.mkdirSync(path.join(distDir, dir), { recursive: true });
     fs.writeFileSync(path.join(distDir, dir, 'index.html'), '<html><head><link rel="canonical" href="./blog/"></head><body>Readable content</body></html>'.replace(dir ? '<link rel="canonical" href="./blog/">' : 'unused', ''));
   }

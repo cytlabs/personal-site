@@ -33,12 +33,10 @@ export async function renderResumeImage(resume, rasterize) {
     scrollX: 0,
     scrollY: 0,
     logging: false,
-    ignoreElements: element => element.matches('.resume-case-link'),
     async onclone(cloneDoc, sheet) {
       cloneDoc.documentElement.dataset.theme = 'light';
       cloneDoc.documentElement.style.colorScheme = 'light';
       sheet.classList.add('resume-image-sheet');
-      sheet.querySelectorAll('.resume-case-link').forEach(link => link.remove());
       cloneDoc.body.replaceChildren(sheet);
       await cloneDoc.fonts?.ready;
       const { width, height } = sheet.getBoundingClientRect();

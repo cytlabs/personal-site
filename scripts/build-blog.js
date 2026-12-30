@@ -153,16 +153,15 @@ function blogIndexEntry(post) {
 }
 
 function siteHeader(prefix, active = "") {
-  const showCasesNavigation = false;
   const links = [
     ["博客", `${prefix}blog/`, "blog"],
-    ...(showCasesNavigation ? [["案例", `${prefix}cases/`, "cases"]] : []),
+    ["简历", `${prefix}resume/`, "resume"],
     ["关于", `${prefix}about/`, "about"],
   ];
 
   return `<header class="site-header">
       <div class="header-inner">
-        <a class="brand" href="${prefix}blog/" aria-label="返回博客">夏目 <span>AI Delivery Engineer</span></a>
+        <a class="brand" href="${prefix}blog/" aria-label="返回博客">夏目 <span>DevOps</span></a>
         <nav class="nav" aria-label="主导航">
           ${links
             .map(([label, href, key]) => `<a href="${href}"${active === key ? ' aria-current="page"' : ""}>${label}</a>`)
@@ -252,7 +251,7 @@ function renderBlogIndex(current, pages) {
       <div class="content-column">
         <section class="page-heading">
           <h1>博客</h1>
-          <p>记录 AI 工作流、FDE 交付、技术积累和项目复盘。</p>
+          <p>记录技术实践、AI 工具的使用体验和生活里的观察。</p>
         </section>
         <section class="post-list">
           ${cards || '<p>暂无公开文章。</p>'}

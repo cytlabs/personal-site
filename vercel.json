@@ -1,4 +1,16 @@
 {
   "buildCommand": "npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/cases/:path*",
+      "destination": "/resume/",
+      "permanent": true
+    },
+    {
+      "source": "/en/cases/:path*",
+      "destination": "/en/resume/",
+      "permanent": true
+    }
+  ]
 }

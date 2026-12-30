@@ -1,30 +1,18 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import site from '../site.config.mjs';
 
-// Resolve the webpage from editable resume content and public project metadata.
-export async function readResumeContent({ root, cases, base = '' }) {
+export async function readResumeContent({ root }) {
   const data = JSON.parse(await fs.readFile(path.join(root, 'content/resume.json'), 'utf8'));
-  const site = (await import(path.join(root, 'site.config.mjs'))).default;
-  const model = {
+  return {
     ...data,
     email: site.email,
     github: site.github,
-    wechat: 'xiamudewx',
     sections: [
       { id: 'summary', title: '个人简介' },
-      { id: 'capabilities', title: '核心技能' },
+      { id: 'capabilities', title: '专业技能' },
       { id: 'experience', title: '工作经历' },
-      { id: 'projects', title: '项目经历' },
+      { id: 'projects', title: '代表项目' },
     ],
-    projects: data.projects.map(entry => {
-      const item = cases.find(c => c.slug === entry.slug && c.publish !== false);
-      if (!item) throw new Error(`Resume references unknown or unpublished project: ${entry.slug}`);
-      return {
-        ...entry, title: entry.title || item.title, start: entry.start || item.period.start,
-        role: entry.role || item.overview.find(field => field.label === '我的责任')?.value || item.kind,
-        url: `${base}/cases/${item.slug}/`,
-      };
-    }),
   };
-  return model;
 }

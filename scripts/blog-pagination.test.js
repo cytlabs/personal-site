@@ -76,7 +76,7 @@ test('rebuilding after removing posts cleans up obsolete pagination pages', t =>
 test('each pagination page has its own canonical URL and sitemap entry', t => {
   const options = fixture(t, 13);
   const posts = buildBlog(options);
-  for (const dir of ['', 'about', 'cases']) {
+  for (const dir of ['', 'about', 'resume']) {
     fs.mkdirSync(path.join(options.siteDir, dir), { recursive: true });
     fs.writeFileSync(path.join(options.siteDir, dir, 'index.html'), '<html><head></head><body></body></html>');
   }

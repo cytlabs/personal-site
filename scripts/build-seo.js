@@ -25,7 +25,7 @@ function buildSeo({ distDir, posts, siteUrl = process.env.SITE_URL }) {
   const pages = [
     ...getBlogPages(posts),
     { route: '/about/', title: '夏目｜个人说明', description: '夏目的个人经历、能力方向、工作方式和联系方式。' },
-    { route: '/cases/', title: '案例 | 夏目', description: '夏目的 AI 工作流、知识库、DevOps 和内部工具交付案例。' },
+    { route: '/resume/', title: '简历 | 夏目', description: '陈雨桐的运维开发与 DevOps 简历。' },
     ...posts.map(post => ({ route: `/blog/${post.slug}/`, title: `${post.title} | 夏目`, description: post.summary, post })),
   ];
   for (const page of pages) {

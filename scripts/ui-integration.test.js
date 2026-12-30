@@ -13,8 +13,6 @@ const html = route => fs.readFileSync(path.join(output, route, 'index.html'), 'u
 const documentAt = route => new JSDOM(html(route)).window.document;
 const clean = text => text.replace(/\s+/g, ' ').trim();
 const browserSource = (file, globalName) => require('esbuild').buildSync({entryPoints:[path.join(root, file)],bundle:true,write:false,format:'iife',globalName}).outputFiles[0].text;
-const allCases = JSON.parse(fs.readFileSync(path.join(root, 'content/case-studies.json')));
-const cases = allCases.filter(c => c.publish !== false);
 const posts = readPosts(path.join(root, 'posts'));
 
 before(async () => {
@@ -35,34 +33,25 @@ test('phone workspace article renders its related article as a navigable link', 
   assert.ok(!doc.querySelector('.prose').textContent.includes(`](${destination})`));
 });
 
-test('approved Markdown case stories publish with paired diagrams and no review notes', () => {
-  for (const item of cases) {
-    const doc = documentAt(`cases/${item.slug}`);
-    const prose = doc.querySelector('.prose');
-    assert.equal(prose.querySelectorAll('img, figure, [data-image-slot], .case-image-placeholder').length, 0);
-    assert.ok(!prose.innerHTML.includes('<!-- case-image:'));
-    assert.ok(!prose.textContent.includes('图片待补充'));
-    assert.ok(!Object.hasOwn(item, 'imageSlots'));
-    assert.equal(doc.querySelectorAll('.case-brief dt').length, item.overview.length);
-    const source = fs.readFileSync(path.join(root, item.markdown), 'utf8');
-    const diagramCount = (source.match(/```mermaid/g) || []).length;
-    assert.equal(prose.querySelectorAll('pre.mermaid').length, diagramCount);
-    assert.ok(diagramCount >= 2);
-    assert.equal(doc.querySelectorAll('h1').length, 1);
-    assert.doesNotMatch(prose.textContent, /案例来源|仍[在待需].{0,15}验证|尚待补充|材料不足/);
-    assert.ok(!prose.textContent.includes('项目时间：'));
-    const en = documentAt(`en/cases/${item.slug}`);
-    assert.equal(en.querySelectorAll('pre.mermaid').length, diagramCount);
-    for (const diagram of en.querySelectorAll('pre.mermaid')) assert.doesNotMatch(diagram.textContent, /[\u3400-\u9fff]/u);
-    assert.deepEqual([...en.querySelectorAll('.prose h2, .prose h3')].map(h => h.id),
-      [...prose.querySelectorAll('h2, h3')].map(h => h.id));
-    assert.equal(en.querySelectorAll('script[src$="/assets/diagrams.js"]').length, 1);
+test('the resume replaces case pages and links in both languages', () => {
+  for (const prefix of ['', 'en/']) {
+    assert.equal(fs.existsSync(path.join(output, prefix, 'cases')), false);
+    assert.ok(documentAt(prefix).querySelector(`.home-intro a[href="/${prefix}resume/"]`));
+    assert.ok(documentAt(prefix+'resume').querySelector('nav a[aria-current="page"][href$="/resume/"]'));
+    const room = JSON.parse(documentAt(prefix+'explore').querySelector('#room-content').textContent);
+    const desk = room.zones.find(z => z.id === 'desk');
+    assert.deepEqual(desk.links.map(link => link.url), ['/'+prefix+'resume/']);
+    assert.equal(desk.links[0].description, documentAt(prefix+'resume').querySelector('#resume-summary p').textContent);
+  }
+  for (const name of fs.readdirSync(output, {recursive:true}).filter(n => /\.(html|xml|json)$/.test(n))) {
+    const content = fs.readFileSync(path.join(output, name), 'utf8');
+    assert.doesNotMatch(content, /\/cases\/|查看全部案例|AI Delivery Engineer|企业 AI 落地（FDE） \/ Agent 开发/, name);
   }
 });
 
 test('English pages pair with Chinese routes and keep translated content, metadata and anchors', () => {
-  const routes = ['', 'about', 'resume', 'cases', 'explore', 'blog', 'blog/page/2', 'blog/page/3',
-    ...posts.map(p => `blog/${p.slug}`), ...cases.map(c => `cases/${c.slug}`)];
+  const routes = ['', 'about', 'resume', 'explore', 'blog', 'blog/page/2', 'blog/page/3',
+    ...posts.map(p => `blog/${p.slug}`)];
   for (const route of routes) {
     const zh = documentAt(route);
     const en = documentAt(`en/${route}`);
@@ -101,7 +90,6 @@ test('English pages pair with Chinese routes and keep translated content, metada
   const index = JSON.parse(fs.readFileSync(path.join(output, 'en/assets/search-index.json')));
   assert.equal(index.length, posts.length);
   assert.ok(index.every(item => item.url.startsWith('/en/blog/') && !/[\u3400-\u9fff]/u.test(item.title + item.description)));
-  for (const c of allCases.filter(c => c.publish === false)) assert.ok(!fs.existsSync(path.join(output, 'en/cases', c.slug)));
   assert.ok(fs.readFileSync(path.join(output, 'en/feed.xml'), 'utf8').includes('<language>en</language>'));
 });
 
@@ -147,81 +135,6 @@ test('English search, room interactions and resume export stay in the chosen lan
   resume.window.close();
 });
 
-test('project start dates order the published listing and room workbench independently of homepage selection', () => {
-  const expected = ['intent', 'recruitment-delivery',
-    'creator-marketing-delivery', 'keysafe-password-manager', 'multi-cloud-management',
-    'enterprise-gitops-platform', 'kubernetes-platform'];
-  assert.deepEqual([...documentAt('cases').querySelectorAll('.case-card')].map(c => c.id), expected);
-  const room = JSON.parse(documentAt('explore').querySelector('#room-content').textContent);
-  assert.deepEqual(room.zones[1].links.map(c => c.url), expected.map(slug => `/cases/${slug}/`));
-  const input = [{slug:'undated'}, {slug:'older', period:{start:'2023-01'}},
-    {slug:'completed', period:{start:'2022-01', end:'2024-05'}},
-    {slug:'same-month', period:{start:'2024-05', basis:'record'}}];
-  assert.deepEqual(buildModule.sortCases(input).map(c => c.slug), ['same-month', 'older', 'completed', 'undated']);
-  assert.equal(input[0].slug, 'undated');
-});
-
-test('hidden projects retain source content without public pages, links or room data', () => {
-  const sitemap = fs.readFileSync(path.join(output, 'sitemap.xml'), 'utf8');
-  const publicPages = [html(''), html('cases'), html('explore'), ...cases.map(c => html(`cases/${c.slug}`))];
-  for (const slug of ['99medpass', 'vowscene']) {
-    const source = allCases.find(c => c.slug === slug);
-    assert.equal(source.publish, false);
-    assert.ok(source.html && source.steps.length);
-    assert.equal(fs.existsSync(path.join(output, 'cases', slug, 'index.html')), false);
-    assert.ok(!sitemap.includes(`/cases/${slug}/`));
-    for (const page of publicPages) {
-      assert.ok(!page.includes(`/cases/${slug}/`));
-      assert.ok(!page.includes(source.title));
-    }
-    assert.throws(() => buildModule.selectFeaturedCases(allCases, [slug, 'recruitment-delivery']), /unpublished/);
-  }
-});
-
-test('case cards and details display only a project start date with one consistent label', () => {
-  const listing = documentAt('cases');
-  for (const item of cases) {
-    const expected = `项目时间 · ${item.period.start.replaceAll('-', '.')}`;
-    const card = listing.getElementById(item.slug);
-    const detail = documentAt(`cases/${item.slug}`);
-    assert.equal(card.querySelector('.case-period').textContent, expected);
-    assert.equal(card.querySelectorAll('.case-period time').length, 1);
-    assert.equal(detail.querySelector('.article-header .case-period').textContent, expected);
-    assert.equal(detail.querySelectorAll('.case-time-note').length, 0);
-    assert.equal(card.querySelector('time').getAttribute('datetime'), item.period.start);
-  }
-});
-
-test('homepage shows exactly two configured cases in order with original metadata and working detail links', async () => {
-  const { default: site } = await import('../site.config.mjs');
-  const home = documentAt('');
-  const cards = [...home.querySelectorAll('.case-card')];
-  assert.equal(cards.length, 2);
-  assert.deepEqual(cards.map(c => c.id), site.featuredCaseSlugs);
-  for (const card of cards) {
-    const item = cases.find(c => c.slug === card.id);
-    assert.equal(card.querySelector('h3').textContent, item.title);
-    assert.equal(card.querySelector('p').textContent, item.description);
-    assert.equal(card.querySelector('.case-meta span:last-child').textContent, item.status);
-    assert.equal(card.querySelector('a').getAttribute('href'), `/cases/${item.slug}/`);
-    assert.equal(documentAt(`cases/${item.slug}`).querySelector('h1').textContent, item.title);
-  }
-  assert.ok([...home.querySelectorAll('a[href="/cases/"]')].some(a => a.textContent.includes('查看更多')));
-});
-
-test('featured selection follows explicit configuration regardless of dates and rejects invalid configuration', () => {
-  const slugs = ['enterprise-gitops-platform', 'recruitment-delivery'];
-  const input = buildModule.sortCases(cases);
-  const originalOrder = input.map(c => c.slug);
-  assert.deepEqual(buildModule.selectFeaturedCases(input, slugs).map(c => c.slug), slugs);
-  assert.deepEqual(buildModule.selectFeaturedCases(input.toReversed(), slugs.toReversed()).map(c => c.slug), slugs.toReversed());
-  assert.deepEqual(input.map(c => c.slug), originalOrder);
-  for (const invalid of [null, [], [slugs[0]], [...slugs, 'intent'], [slugs[0], slugs[0]]]) {
-    assert.throws(() => buildModule.selectFeaturedCases(input, invalid), /exactly two distinct/);
-  }
-  assert.throws(() => buildModule.selectFeaturedCases(input, [slugs[0], 'missing-case']), /Unknown or unpublished featured case slug: missing-case/);
-});
-
 test('every published article keeps its route, public prose, metadata and one page heading', () => {
   for (const post of posts) {
     const doc = documentAt(`blog/${post.slug}`);
@@ -252,7 +165,7 @@ test('maintained biography and contacts render with anchor targets', () => {
 
 test('web resume includes current personal details and concise experience titles', () => {
   const about = documentAt('about');
-  assert.equal(documentAt('').querySelector('.site-header nav a[href="/resume/"]'), null);
+  assert.ok(documentAt('').querySelector('.site-header nav a[href="/resume/"]'));
   assert.ok(documentAt('').querySelector('.footer-links a[href="/resume/"]'));
   assert.ok(about.querySelector('#contact a[href="/resume/"]'));
   const dom = interactive('resume');
@@ -263,49 +176,31 @@ test('web resume includes current personal details and concise experience titles
   assert.ok(about.querySelector('.identity-card').textContent.includes('雨桐'));
   assert.equal(doc.querySelector('.resume-contact a[href^="mailto:"]').textContent, 'cytlabss@gmail.com');
   assert.equal(doc.querySelector('.resume-contact a[href="https://www.xiamu.cc/"]').textContent, 'xiamu.cc');
-  assert.equal(doc.querySelectorAll('.resume-contact > * > svg[aria-hidden="true"][focusable="false"]').length, 7);
-  assert.deepEqual([...doc.querySelector('.resume-contact').children].map(item => item.textContent), ['cytlabss@gmail.com', 'xiamudewx', 'github.com/cytlabs', 'xiamu.cc', '本科', '7年', 'CSDN']);
-  assert.ok([...doc.querySelector('.resume-contact').children].every(item => item.getAttribute('aria-label') && item.getAttribute('title')));
-  const englishContacts = documentAt('en/resume').querySelector('.resume-contact');
-  assert.equal(englishContacts.children[3].getAttribute('aria-label'), 'Personal website: xiamu.cc');
-  assert.equal(englishContacts.children[4].textContent, "Bachelor's degree");
-  assert.equal(englishContacts.children[5].textContent, '7 years');
-  assert.equal(documentAt('en/resume').querySelector('.resume-contact a[href="https://www.xiamu.cc/"]').textContent, 'xiamu.cc');
-  assert.equal(doc.querySelector('.resume-contact').children[4].textContent, '本科');
-  assert.equal(doc.querySelector('.resume-contact').children[5].textContent, '7年');
-  assert.equal(doc.querySelector('.resume-contact a[href="https://blog.csdn.net/cyt0906"]').textContent, 'CSDN');
-  assert.equal(doc.querySelector('.resume-summary'), null);
-  assert.equal(doc.querySelector('#resume-education'), null);
-  assert.equal(doc.querySelector('#resume-collaboration'), null);
+  assert.equal(doc.querySelectorAll('.resume-contact .resume-contact-icon').length, 4);
+  assert.deepEqual([...doc.querySelector('.resume-contact').children].map(el => el.textContent),
+    ['cytlabss@gmail.com', 'xiamudewx', 'github.com/cytlabs', 'xiamu.cc']);
+  assert.ok([...doc.querySelector('.resume-contact').children].every(el => el.title && el.getAttribute('aria-label')));
+  assert.match(doc.querySelector('.resume-meta').textContent, /男 · 27 岁 · 7年工作经验/);
   assert.deepEqual([...doc.querySelectorAll('.resume-section h2')].map(e => e.textContent),
-    ['个人简介', '核心技能', '工作经历', '项目经历']);
-  assert.equal(doc.querySelector('.resume-header').firstElementChild.tagName, 'H1');
-  assert.ok(doc.querySelector('h1').nextElementSibling.classList.contains('resume-contact'));
-  assert.deepEqual([...doc.querySelectorAll('#resume-experience time')].map(t => t.dateTime),
-    ['2024-06', '2021-12', '2024-03', '2019-11', '2021-12']);
-  assert.equal(doc.querySelector('#resume-experience .resume-role'), null);
-  assert.deepEqual([...doc.querySelectorAll('#resume-experience h3')].map(e => e.textContent),
-    ['全栈开发', '上海龙田｜运维／DevOps', '运维工程师']);
-  assert.equal(doc.querySelectorAll('#resume-projects .resume-entry').length, 4);
-  const section = doc.querySelector('#resume-projects');
-  assert.ok(section.firstElementChild.querySelector('a[href="/cases/"]'));
-  assert.deepEqual([...section.querySelectorAll('.resume-date time')].map(t => t.dateTime),
-    ['2026', '2026', '2024', '2024']);
-  assert.deepEqual([...section.querySelectorAll('.resume-entry h3')].map(e => e.textContent),
-    ['鼎链｜猎头招聘 AI 工作流', 'YALA｜达人营销 AI 工作流', '多云资源管理平台', 'KeySafe｜密码管理工具']);
-  assert.equal(section.querySelector('a[href="https://github.com/cytlabs/keysafe"]').textContent, '项目代码');
-  assert.ok(!section.textContent.includes('Intent'));
-  assert.ok(doc.querySelector('#resume-capabilities').textContent.includes('Python、Go、Gin'));
-  assert.ok(doc.querySelector('#resume-capabilities').textContent.includes('AWS、阿里云'));
+    ['个人简介', '专业技能', '工作经历', '代表项目']);
   const approved = JSON.parse(fs.readFileSync(path.join(root, 'content/resume.json')));
   assert.deepEqual([...doc.querySelectorAll('#resume-summary p')].map(e => e.textContent), approved.summary);
-  for (const [i, entry] of approved.experiences.entries()) {
-    const rendered = doc.querySelectorAll('#resume-experience .resume-entry')[i];
-    assert.deepEqual([...rendered.querySelectorAll('li')].map(e => e.textContent), entry.bullets);
-    if (entry.description) assert.equal(rendered.querySelector('p').textContent, entry.description);
-  }
-  for (const [i, entry] of approved.projects.entries()) {
-    assert.deepEqual([...section.querySelectorAll('.resume-entry')[i].querySelectorAll('li')].map(e => e.textContent), entry.bullets);
+  assert.deepEqual([...doc.querySelectorAll('.resume-capabilities dd')].map(e => e.textContent), approved.capabilities.map(x => x.text));
+  assert.equal(doc.querySelectorAll('#resume-projects strong').length, 8);
+  assert.equal(doc.querySelectorAll('#resume-projects a').length, 0);
+  assert.deepEqual([...doc.querySelectorAll('#resume-experience time')].map(el => el.dateTime),
+    ['2024-06','2026-06','2021-12','2024-03','2019-11','2021-12']);
+  for (const [id, entries] of [['experience', approved.experiences], ['projects', approved.projects]]) {
+    const elements = doc.querySelectorAll(`#resume-${id} .resume-entry`);
+    assert.equal(elements.length, 3);
+    entries.forEach((entry, i) => {
+      const item = elements[i];
+      assert.equal(item.querySelector('h3').textContent, entry.title);
+      assert.equal(item.querySelector('p').textContent, entry.description);
+      assert.deepEqual([...item.querySelectorAll('time')].map(t => t.dateTime), [entry.start, entry.end]);
+      assert.deepEqual([...item.querySelectorAll('li')].map(el => clean(el.textContent)),
+        entry.bullets.map(b => clean(b.replaceAll('**', ''))));
+    });
   }
   const printButton = doc.querySelector('[data-print-resume]');
   assert.equal(printButton.textContent, '打印简历');
@@ -320,14 +215,13 @@ test('web resume includes current personal details and concise experience titles
   const printStyles = new JSDOM(`<style>${fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8')}</style>`);
   const media = [...printStyles.window.document.styleSheets[0].cssRules].find(rule => rule.conditionText === 'print');
   assert.ok(media);
-  for (const selector of ['.site-header', '.site-footer', '.resume-toolbar', '.resume-case-link', '.resume-export-status']) {
+  for (const selector of ['.site-header', '.site-footer', '.resume-toolbar', '.resume-export-status']) {
     assert.ok([...media.cssRules].some(rule => rule.selectorText?.includes(selector) && rule.style.display === 'none'));
   }
   assert.ok(![...media.cssRules].some(rule => rule.selectorText?.includes('.resume-header') && rule.style?.display === 'none'));
   printStyles.window.close();
   assert.equal(doc.querySelector('.resume-download'), null);
   assert.equal(fs.existsSync(path.join(output, 'assets/resume.pdf')), false);
-  for (const link of section.querySelectorAll('.resume-entry > a')) assert.equal(clean(link.textContent), '查看详情 →');
   dom.window.close();
 });
 
@@ -354,8 +248,6 @@ test('resume image exports current content without controls or changing the live
       assert.equal(options.windowWidth, 960);
       assert.equal(options.scrollY, 0);
       assert.equal(options.backgroundColor, '#ffffff');
-      assert.ok(options.ignoreElements(doc.querySelector('.resume-case-link')));
-      assert.ok(!options.ignoreElements(doc.querySelector('h1')));
       const clone = new JSDOM(html('resume'));
       const sheet = clone.window.document.querySelector('.resume-document');
       sheet.replaceWith(element.cloneNode(true));
@@ -368,7 +260,7 @@ test('resume image exports current content without controls or changing the live
       assert.equal(current.querySelector('.resume-case-link'), null);
       assert.ok(current.textContent.includes('修改后最新的简历内容'));
       assert.equal(current.querySelectorAll('.resume-section').length, 4);
-      assert.equal(current.querySelectorAll('.resume-entry').length, 7);
+      assert.equal(current.querySelectorAll('.resume-entry').length, 6);
       assert.ok(current.classList.contains('resume-image-sheet'));
       assert.ok(options.scale > 1 && options.scale <= 2);
       assert.ok(880 * 2500 * options.scale ** 2 <= 5_000_001);
@@ -429,7 +321,7 @@ test('static pagination covers each article exactly once and SEO includes new pa
   }
   assert.deepEqual(links, posts.map(p => `/blog/${p.slug}/`));
   const sitemap = fs.readFileSync(path.join(output, 'sitemap.xml'), 'utf8');
-  for (const route of ['/', '/about/', '/resume/', '/cases/', '/explore/', '/blog/page/2/']) assert.ok(sitemap.includes(`<loc>https://example.com${route}</loc>`));
+  for (const route of ['/', '/about/', '/resume/', '/explore/', '/blog/page/2/']) assert.ok(sitemap.includes(`<loc>https://example.com${route}</loc>`));
   assert.equal((fs.readFileSync(path.join(output, 'feed.xml'), 'utf8').match(/<item>/g) || []).length, posts.length);
   assert.ok(!html('').includes('http-equiv="refresh"'));
 });
@@ -501,7 +393,7 @@ test('room uses published content and all five experiences work without WebGL', 
   const errors=[]; window.addEventListener('error',event=>errors.push(event.error));
   const data = JSON.parse(doc.querySelector('#room-content').textContent);
   assert.equal(data.zones[0].links.length,posts.length);
-  assert.equal(data.zones[1].links.length,cases.length);
+  assert.equal(data.zones[1].links.length,1);
   assert.equal(data.journal[0].title,posts[0].title);
   assert.ok(data.journal[0].url.startsWith('/blog/'));
   window.eval(browserSource('src/room-experiences.js', 'roomExperiences'));
@@ -515,13 +407,9 @@ test('room uses published content and all five experiences work without WebGL', 
       assert.match(doc.querySelector('.experience-link').href,new RegExp(posts.at(-1).slug));
     }
     if(zone==='desk') {
-      const firstProject = data.zones[1].links[0];
-      assert.equal(doc.querySelector('.desktop-note').textContent, `项目时间 · ${firstProject.period.start.replaceAll('-', '.')}`);
-      const gitops=data.zones[1].links.findIndex(p=>p.url==='/cases/enterprise-gitops-platform/');
-      doc.querySelector(`[data-action="project"][data-index="${gitops}"]`).click();
-      doc.querySelector('[data-tab="sketch"]').click();
-      doc.querySelector('[data-action="flow"]').click();
-      assert.ok(doc.querySelector('.flow-feedback').textContent.includes('Kustomize'));
+      assert.equal(doc.querySelector('.experience-link').getAttribute('href'), '/resume/');
+      assert.equal(doc.querySelector('.desktop-document h3').textContent, '陈雨桐');
+      assert.match(doc.querySelector('.desktop-document p').textContent, /近千台云桌面/);
     }
     if(zone==='plant') doc.querySelector('[data-action="water"]').click();
     if(zone==='wall') doc.querySelector('[data-action="reveal"]').click();
