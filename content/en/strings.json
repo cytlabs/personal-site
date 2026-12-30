@@ -204,5 +204,5 @@
   "多了解我一点": "More about me",
   "一些思考": "Some thoughts",
   "写下思考，记录实践，也留一点地方给生活。这里是夏目的文章与个人介绍。": "Thoughts, practical work and a little room for life. Articles and an introduction to Xiamu.",
-  "你好，我是夏目。2019 年开始做运维，搭建过 Kubernetes 集群和自动化发布流程，也曾和同事一起为五地用户维护近千台云桌面。": "Hi, I’m Xiamu. I started working in IT operations in 2019. I’ve built a Kubernetes cluster and automated deployments. A colleague and I also maintained nearly 1,000 virtual desktops for users in five cities."
+  "你好，我是夏目。平时做运维，也写代码。喜欢琢磨怎么把重复的工作交给程序，也好奇 AI 会怎样改变我们做事的方式。": "Hi, I’m Xiamu. I work in IT operations and write code. I enjoy finding ways to automate repetitive tasks, and I’m curious about how AI will change the way we work."
 }
