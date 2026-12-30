@@ -22,7 +22,7 @@
       "text": "VMware、深信服桌面云、超融合"
     },
     {
-      "label": "容器技术",
+      "label": "容器",
       "text": "Docker、Kubernetes、KubeSphere、Harbor"
     },
     {
@@ -34,7 +34,7 @@
       "text": "Ansible、Python、Shell、PowerShell"
     },
     {
-      "label": "数据库与缓存",
+      "label": "数据库",
       "text": "MySQL、Redis、PostgreSQL"
     },
     {
@@ -42,11 +42,11 @@
       "text": "Prometheus、Zabbix、Graylog、Elasticsearch"
     },
     {
-      "label": "网络与服务",
+      "label": "网络",
       "text": "Nginx、DNS、TCP/IP、负载均衡"
     },
     {
-      "label": "应用开发",
+      "label": "编程",
       "text": "Django、FastAPI、Go、Vue、React、Next.js"
     },
     {

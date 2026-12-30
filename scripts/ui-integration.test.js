@@ -202,7 +202,7 @@ test('web resume includes current personal details and concise experience titles
   const skills = Object.fromEntries([...doc.querySelectorAll('.resume-capabilities dt')].map(dt => [dt.textContent, dt.nextElementSibling.textContent]));
   assert.equal(skills['云平台'], '阿里云、AWS');
   assert.match(skills['监控与日志'], /Zabbix/);
-  assert.equal(skills['数据库与缓存'], 'MySQL、Redis、PostgreSQL');
+  assert.equal(skills['数据库'], 'MySQL、Redis、PostgreSQL');
   assert.equal(skills.AI, 'Codex、Claude Code、MCP、Skills');
   const englishSkills = documentAt('en/about').querySelector('.resume-capabilities').textContent;
   assert.match(englishSkills, /Alibaba Cloud, AWS/);
