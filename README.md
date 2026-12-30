@@ -14,10 +14,10 @@
 
 正文已在构建时渲染为完整 HTML，无需为了搜索引擎读取文章而迁移框架。完整构建额外在 `dist/` 生成：
 
-- 首页、博客（含分页）、关于、简历、探索及已发布文章的绝对 canonical 和 Open Graph 元信息。
+- 首页、博客（含分页）、关于我、探索及已发布文章的绝对 canonical 和 Open Graph 元信息。
 - 文章 BlogPosting JSON-LD，包含真实标题、摘要、作者、发布日期和标签。
 - `sitemap.xml` 与引用 sitemap 的 `robots.txt`，不包含草稿或 Markdown 源文件。
-- `/` 展示 personal-home 的新首页，`/blog/` 及全部文章、分页地址保持不变。探索房间在 `/explore/`，简历在 `/resume/`。
+- `/` 展示 personal-home 的新首页，`/blog/` 及全部文章、分页地址保持不变。探索房间在 `/explore/`，简历在 `/about/`。
 
 在 Vercel 环境变量中设置 `SITE_URL` 为真实正式域名（例如 `https://your-domain.com`，不要带路径），然后重新构建。不要使用临时预览域名作为 SITE_URL。Vercel production 构建缺少该配置会报错；本地未配置时仍可预览，但跳过依赖域名的 SEO 输出。SEO 元信息在完整构建的 `dist/` 中，`build:blog` 只生成文章源页面。
 
@@ -35,9 +35,9 @@ python3 -m http.server 4173 --directory dist
 ## 网站维护
 
 - 部署仓库为 `cytlabs/personal-site`。界面和房间交互最初来自 `cytlabs/personal-home`（`d627a5f9de93cc68fbedc997740e9afeeb9bad59`）。
-- `site.config.mjs` 管理首页简介、求职方向及站点元信息，`content/about.html` 管理关于页，`content/resume.json` 管理简历正文及项目起止时间。探索页电脑直接使用简历摘要。历史案例源稿不参与构建。
+- `site.config.mjs` 管理首页简介、求职方向及站点元信息，`content/resume.json` 管理「关于我」页面中的简历正文及项目起止时间。探索页电脑直接使用简历摘要。历史案例源稿不参与构建。
 - `src/styles.css` 管理样式，`src/main.js` 管理主题和搜索，`src/room*.js` 管理探索房间，`content/room.json` 管理房间便签。
-- 中文站保留原地址，英文站位于 `/en/`。中英文分别生成搜索索引和 RSS，页面标注 canonical 与 hreflang。旧案例地址通过 `vercel.json` 跳转至同语言简历。
+- 中文站保留原地址，英文站位于 `/en/`。中英文分别生成搜索索引和 RSS，页面标注 canonical 与 hreflang。旧案例和独立简历地址通过 `vercel.json` 跳转至同语言的「关于我」。
 - 页面及简历译文在 `content/en/strings.json`，浏览器交互文案在 `src/locale-en.json`。英文姓名使用 Yutong Chen。修改简历后请同步校对英文版及相关页面。
 - 新增或修改公开文章后，在 `content/en/posts.json` 和 `content/en/posts/<slug>.md` 更新对应元数据及正文。确认翻译与中文一致后，运行 `npm run i18n:record-source` 记录来源版本，再运行 `npm run check`。构建会检查译文、来源版本及章节结构。
 
@@ -58,7 +58,7 @@ npm run dev
 
 - `posts/*.md` 是博客源稿，应该手动维护并提交。
 - `blog/` 和 `generated/blog-index.json` 是生成物，由 `npm run build:blog` 重建。
-- 新 UI 的唯一构建入口是 `scripts/build.mjs`，模板读取 `posts/*.md`、`content/about.html` 和 `content/resume.json`。
+- 新 UI 的唯一构建入口是 `scripts/build.mjs`，模板读取 `posts/*.md` 和 `content/resume.json`。
 - 根目录旧 HTML、`blog/` 及旧样式保留用于内容对照与兼容；部署和本地预览均使用 `dist/`，不要直接预览仓库根目录。
 - `markdown-renderer.js` 是前端和构建脚本共享的 Markdown 渲染器，避免两套渲染规则不一致。
 - Markdown 链接支持 `/blog/.../`、`./`、`../` 和 `#章节` 等站内地址，在当前标签页打开；HTTP(S) 外链沿用新标签页打开。其他协议不会转换为可点击链接。
@@ -147,8 +147,8 @@ vercel --prod
 
 ## 网页简历
 
-简历内容维护在 `content/resume.json`。`npm run build` 会生成 `/resume/`，首页、主导航、页脚、关于页和探索页均提供入口。
+简历内容维护在 `content/resume.json`。`npm run build` 在 `/about/` 展示简历，首页、主导航、页脚和探索页均提供入口。
 
-简历页的“打印简历”调用浏览器打印。选择“另存为 PDF”可保存文件，网站导航、页脚及工具栏会隐藏；浏览器自己的日期、网址等页眉页脚可在打印面板中关闭。
+「关于我」页面的“打印简历”调用浏览器打印。选择“另存为 PDF”可保存文件，网站导航、页脚及工具栏会隐藏；浏览器自己的日期、网址等页眉页脚可在打印面板中关闭。
 
-简历页的“导出图片”将当前简历正文生成一张白底 PNG 长图。使用本地 html2canvas 1.4.1（仅点击导出时加载，MIT 许可证在 `src/vendor/html2canvas-LICENSE.txt`），图片不上传服务器。修改简历后导出即可获取最新内容，无需维护静态图片。
+「关于我」页面的“导出图片”将当前简历正文生成一张白底 PNG 长图。使用本地 html2canvas 1.4.1（仅点击导出时加载，MIT 许可证在 `src/vendor/html2canvas-LICENSE.txt`），图片不上传服务器。修改简历后导出即可获取最新内容，无需维护静态图片。

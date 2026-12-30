@@ -33,24 +33,24 @@ test('phone workspace article renders its related article as a navigable link', 
   assert.ok(!doc.querySelector('.prose').textContent.includes(`](${destination})`));
 });
 
-test('the resume replaces case pages and links in both languages', () => {
+test('the About page replaces standalone resume and case pages in both languages', () => {
   for (const prefix of ['', 'en/']) {
     assert.equal(fs.existsSync(path.join(output, prefix, 'cases')), false);
-    assert.ok(documentAt(prefix).querySelector(`.home-intro a[href="/${prefix}resume/"]`));
-    assert.ok(documentAt(prefix+'resume').querySelector('nav a[aria-current="page"][href$="/resume/"]'));
+    assert.ok(documentAt(prefix).querySelector(`.home-intro a[href="/${prefix}about/"]`));
+    assert.ok(documentAt(prefix+'about').querySelector('nav a[aria-current="page"][href$="/about/"]'));
     const room = JSON.parse(documentAt(prefix+'explore').querySelector('#room-content').textContent);
     const desk = room.zones.find(z => z.id === 'desk');
-    assert.deepEqual(desk.links.map(link => link.url), ['/'+prefix+'resume/']);
-    assert.equal(desk.links[0].description, documentAt(prefix+'resume').querySelector('#resume-summary p').textContent);
+    assert.deepEqual(desk.links.map(link => link.url), ['/'+prefix+'about/']);
+    assert.equal(desk.links[0].description, documentAt(prefix+'about').querySelector('#resume-summary p').textContent);
   }
   for (const name of fs.readdirSync(output, {recursive:true}).filter(n => /\.(html|xml|json)$/.test(n))) {
     const content = fs.readFileSync(path.join(output, name), 'utf8');
-    assert.doesNotMatch(content, /\/cases\/|查看全部案例|AI Delivery Engineer|企业 AI 落地（FDE） \/ Agent 开发/, name);
+    assert.doesNotMatch(content, /\/resume\/|\/cases\/|查看全部案例|AI Delivery Engineer|企业 AI 落地（FDE） \/ Agent 开发/, name);
   }
 });
 
 test('English pages pair with Chinese routes and keep translated content, metadata and anchors', () => {
-  const routes = ['', 'about', 'resume', 'explore', 'blog', 'blog/page/2', 'blog/page/3',
+  const routes = ['', 'about', 'explore', 'blog', 'blog/page/2', 'blog/page/3',
     ...posts.map(p => `blog/${p.slug}`)];
   for (const route of routes) {
     const zh = documentAt(route);
@@ -85,8 +85,8 @@ test('English pages pair with Chinese routes and keep translated content, metada
       assert.ok(a.getAttribute('href').startsWith('/en/'), `English page links to Chinese: ${a.href}`);
     }
   }
-  assert.equal(documentAt('en/resume').querySelector('h1').textContent, 'Yutong Chen');
-  assert.equal(documentAt('en/resume').querySelector('[data-print-resume]').textContent, 'Print resume');
+  assert.equal(documentAt('en/about').querySelector('h1').textContent, 'Yutong Chen');
+  assert.equal(documentAt('en/about').querySelector('[data-print-resume]').textContent, 'Print resume');
   const index = JSON.parse(fs.readFileSync(path.join(output, 'en/assets/search-index.json')));
   assert.equal(index.length, posts.length);
   assert.ok(index.every(item => item.url.startsWith('/en/blog/') && !/[\u3400-\u9fff]/u.test(item.title + item.description)));
@@ -122,7 +122,7 @@ test('English search, room interactions and resume export stay in the chosen lan
   room.window.close();
 
   const { initializeResumeImageExport } = await import('../src/resume-image.js');
-  const resume = new JSDOM(html('en/resume'));
+  const resume = new JSDOM(html('en/about'));
   let filename;
   const exportImage = initializeResumeImageExport(resume.window.document, {
     renderer:async () => async () => ({toBlob:callback => callback(new Blob(['image']))}),
@@ -154,38 +154,40 @@ test('every published article keeps its route, public prose, metadata and one pa
   assert.deepEqual(index.map(p => p.url), posts.map(p => `/blog/${p.slug}/`));
 });
 
-test('maintained biography and contacts render with anchor targets', () => {
-  const about = documentAt('about');
-  const previous = new JSDOM(fs.readFileSync(path.join(root, 'content/about.html'), 'utf8')).window.document;
-  for (const paragraph of previous.querySelectorAll('p, li, td, dd')) {
-    assert.ok(clean(about.querySelector('main').textContent).includes(clean(paragraph.textContent)));
+test('About is the only profile page and keeps the contact anchor', () => {
+  for (const prefix of ['', 'en/']) {
+    assert.ok(!fs.existsSync(path.join(output, prefix, 'resume')));
+    const about = documentAt(prefix+'about');
+    assert.ok(about.querySelector('#contact.resume-contact'));
+    assert.equal(about.querySelectorAll('article.resume-document').length, 1);
+    assert.equal(about.querySelectorAll('.site-header nav a').length, 3);
+    const home = documentAt(prefix);
+    assert.equal(home.querySelectorAll(`.home-intro a[href="/${prefix}about/"]`).length, 1);
+    assert.ok(home.querySelector(`.footer-links a[href="/${prefix}about/#contact"]`));
+    assert.doesNotMatch(about.body.textContent, /云资源管理平台|cloud resource management platform/i);
+    assert.match(about.body.textContent, /PostgreSQL/);
+    assert.match(about.body.textContent, /Next\.js/);
   }
-  for (const element of previous.querySelectorAll('[id]')) assert.ok(about.getElementById(element.id), element.id);
 });
 
 test('web resume includes current personal details and concise experience titles', () => {
-  const about = documentAt('about');
-  assert.ok(documentAt('').querySelector('.site-header nav a[href="/resume/"]'));
-  assert.ok(documentAt('').querySelector('.footer-links a[href="/resume/"]'));
-  assert.ok(about.querySelector('#contact a[href="/resume/"]'));
-  const dom = interactive('resume');
+  const dom = interactive('about');
   const doc = dom.window.document;
   assert.equal(doc.querySelector('h1').textContent, '陈雨桐');
   assert.equal(doc.querySelector('.resume-nickname'), null);
-  assert.ok(about.querySelector('h1').textContent.includes('雨桐'));
-  assert.ok(about.querySelector('.identity-card').textContent.includes('雨桐'));
+  assert.equal(doc.querySelector('.resume-meta'), null);
   assert.equal(doc.querySelector('.resume-contact a[href^="mailto:"]').textContent, 'cytlabss@gmail.com');
   assert.equal(doc.querySelector('.resume-contact a[href="https://www.xiamu.cc/"]').textContent, 'xiamu.cc');
-  assert.equal(doc.querySelectorAll('.resume-contact .resume-contact-icon').length, 4);
+  assert.equal(doc.querySelectorAll('.resume-contact .resume-contact-icon').length, 7);
   assert.deepEqual([...doc.querySelector('.resume-contact').children].map(el => el.textContent),
-    ['cytlabss@gmail.com', 'xiamudewx', 'github.com/cytlabs', 'xiamu.cc']);
+    ['男', '27 岁', '7 年经验', 'cytlabss@gmail.com', 'xiamudewx', 'github.com/cytlabs', 'xiamu.cc']);
   assert.ok([...doc.querySelector('.resume-contact').children].every(el => el.title && el.getAttribute('aria-label')));
-  assert.match(doc.querySelector('.resume-meta').textContent, /男 · 27 岁 · 7年工作经验/);
   assert.deepEqual([...doc.querySelectorAll('.resume-section h2')].map(e => e.textContent),
     ['个人简介', '专业技能', '工作经历', '代表项目']);
   const approved = JSON.parse(fs.readFileSync(path.join(root, 'content/resume.json')));
   assert.deepEqual([...doc.querySelectorAll('#resume-summary p')].map(e => e.textContent), approved.summary);
   assert.deepEqual([...doc.querySelectorAll('.resume-capabilities dd')].map(e => e.textContent), approved.capabilities.map(x => x.text));
+  assert.match(doc.querySelector('#resume-capabilities').textContent, /MySQL、Redis、PostgreSQL。/);
   assert.equal(doc.querySelectorAll('#resume-projects strong').length, 8);
   assert.equal(doc.querySelectorAll('#resume-projects a').length, 0);
   assert.deepEqual([...doc.querySelectorAll('#resume-experience time')].map(el => el.dateTime),
@@ -227,7 +229,7 @@ test('web resume includes current personal details and concise experience titles
 
 test('resume image exports current content without controls or changing the live theme', async () => {
   const { initializeResumeImageExport } = await import('../src/resume-image.js');
-  const dom = new JSDOM(html('resume'));
+  const dom = new JSDOM(html('about'));
   const doc = dom.window.document;
   doc.documentElement.dataset.theme = 'dark';
   doc.querySelector('.resume-entry li').textContent = '修改后最新的简历内容';
@@ -248,7 +250,7 @@ test('resume image exports current content without controls or changing the live
       assert.equal(options.windowWidth, 960);
       assert.equal(options.scrollY, 0);
       assert.equal(options.backgroundColor, '#ffffff');
-      const clone = new JSDOM(html('resume'));
+      const clone = new JSDOM(html('about'));
       const sheet = clone.window.document.querySelector('.resume-document');
       sheet.replaceWith(element.cloneNode(true));
       const current = clone.window.document.querySelector('.resume-document');
@@ -287,7 +289,7 @@ test('resume image exports current content without controls or changing the live
 
 test('failed resume image exports allow retry and remove rendering frames', async () => {
   const { initializeResumeImageExport, renderResumeImage } = await import('../src/resume-image.js');
-  const dom = new JSDOM(html('resume'));
+  const dom = new JSDOM(html('about'));
   const doc = dom.window.document;
   let attempts = 0;
   const exportImage = initializeResumeImageExport(doc, {
@@ -321,7 +323,7 @@ test('static pagination covers each article exactly once and SEO includes new pa
   }
   assert.deepEqual(links, posts.map(p => `/blog/${p.slug}/`));
   const sitemap = fs.readFileSync(path.join(output, 'sitemap.xml'), 'utf8');
-  for (const route of ['/', '/about/', '/resume/', '/explore/', '/blog/page/2/']) assert.ok(sitemap.includes(`<loc>https://example.com${route}</loc>`));
+  for (const route of ['/', '/about/', '/explore/', '/blog/page/2/']) assert.ok(sitemap.includes(`<loc>https://example.com${route}</loc>`));
   assert.equal((fs.readFileSync(path.join(output, 'feed.xml'), 'utf8').match(/<item>/g) || []).length, posts.length);
   assert.ok(!html('').includes('http-equiv="refresh"'));
 });
@@ -407,7 +409,7 @@ test('room uses published content and all five experiences work without WebGL', 
       assert.match(doc.querySelector('.experience-link').href,new RegExp(posts.at(-1).slug));
     }
     if(zone==='desk') {
-      assert.equal(doc.querySelector('.experience-link').getAttribute('href'), '/resume/');
+      assert.equal(doc.querySelector('.experience-link').getAttribute('href'), '/about/');
       assert.equal(doc.querySelector('.desktop-document h3').textContent, '陈雨桐');
       assert.match(doc.querySelector('.desktop-document p').textContent, /近千台云桌面/);
     }

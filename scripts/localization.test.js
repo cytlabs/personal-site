@@ -5,11 +5,11 @@ test('localized URLs preserve deployment prefixes, assets and external destinati
   const { createLocalizer } = await import('./localization.mjs');
   const en = createLocalizer({}, {base:'/portside',origin:'https://example.com'});
   assert.equal(en.url('/blog/example/#section'), '/portside/en/blog/example/#section');
-  assert.equal(en.url('/portside/resume/#resume-projects'), '/portside/en/resume/#resume-projects');
+  assert.equal(en.url('/portside/about/#resume-projects'), '/portside/en/about/#resume-projects');
   assert.equal(en.url('/portside/en/about/'), '/portside/en/about/');
   assert.equal(en.url('/assets/styles.css'), '/portside/assets/styles.css');
   assert.equal(en.url('/portside/assets/main.js'), '/portside/assets/main.js');
-  assert.equal(en.url('https://example.com/portside/resume/'), 'https://example.com/portside/en/resume/');
+  assert.equal(en.url('https://example.com/portside/about/'), 'https://example.com/portside/en/about/');
   assert.equal(en.url('https://github.com/cytlabs'), 'https://github.com/cytlabs');
   assert.equal(en.url('//external.example/file'), '//external.example/file');
   assert.equal(en.url('#contact'), '#contact');

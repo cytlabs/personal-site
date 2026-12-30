@@ -3,23 +3,43 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/resume",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
+      "source": "/resume/",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
       "source": "/cases/:path*",
-      "destination": "/resume/",
+      "destination": "/about/",
       "permanent": true
     },
     {
       "source": "/cases/:path*/",
-      "destination": "/resume/",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
+      "source": "/en/resume",
+      "destination": "/en/about/",
+      "permanent": true
+    },
+    {
+      "source": "/en/resume/",
+      "destination": "/en/about/",
       "permanent": true
     },
     {
       "source": "/en/cases/:path*",
-      "destination": "/en/resume/",
+      "destination": "/en/about/",
       "permanent": true
     },
     {
       "source": "/en/cases/:path*/",
-      "destination": "/en/resume/",
+      "destination": "/en/about/",
       "permanent": true
     }
   ]

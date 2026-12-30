@@ -155,8 +155,7 @@ function blogIndexEntry(post) {
 function siteHeader(prefix, active = "") {
   const links = [
     ["博客", `${prefix}blog/`, "blog"],
-    ["简历", `${prefix}resume/`, "resume"],
-    ["关于", `${prefix}about/`, "about"],
+    ["关于我", `${prefix}about/`, "about"],
   ];
 
   return `<header class="site-header">

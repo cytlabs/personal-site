@@ -33,7 +33,7 @@ export function createLocalizer(dictionary, { base = '', origin = '', posts = {}
     if (!value.startsWith('/')) return value;
     const local = base && value.startsWith(base + '/') ? value.slice(base.length) : value;
     if (/^\/(?:assets|generated)\//u.test(local) || local.startsWith('/en/')) return base + local;
-    if (!/^\/(?:$|blog\/|about\/|resume\/|explore\/|feed\.xml)/u.test(local)) return value;
+    if (!/^\/(?:$|blog\/|about\/|explore\/|feed\.xml)/u.test(local)) return value;
     return `${base}/en${local}`;
   }
   function data(value) {

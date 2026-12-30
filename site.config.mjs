@@ -1,6 +1,5 @@
 export default {
   name: '夏目',
-  aboutName: '陈雨桐',
   romanName: 'XIAMU',
   title: '陈雨桐（夏目）｜运维开发与 DevOps',
   description: '陈雨桐的个人网站。这里有我的运维与 DevOps 简历，以及关于技术、工作和生活的文章。',
