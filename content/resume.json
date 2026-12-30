@@ -10,32 +10,48 @@
   ],
   "capabilities": [
     {
-      "label": "系统与云资源",
-      "text": "维护 Linux 服务器和 VMware 虚拟机，使用阿里云 ECS 镜像、负载均衡、RDS 和 OSS 支持应用发布与扩缩容。"
+      "label": "操作系统",
+      "text": "Linux、Windows"
     },
     {
-      "label": "容器与持续交付",
-      "text": "独立部署 Kubernetes 集群，使用 KubeSphere 管理集群，维护 GitLab、Harbor，通过 GitLab CI 实现 Docker 镜像构建和测试环境自动部署。"
+      "label": "云平台",
+      "text": "阿里云、AWS"
     },
     {
-      "label": "监控与排障",
-      "text": "使用 Prometheus 配置监控告警，编写自定义采集脚本，结合 Graylog、Elasticsearch 和应用日志排查接口异常。"
+      "label": "虚拟化",
+      "text": "VMware、深信服桌面云、超融合"
+    },
+    {
+      "label": "容器技术",
+      "text": "Docker、Kubernetes、KubeSphere、Harbor"
+    },
+    {
+      "label": "CI/CD",
+      "text": "GitLab CI/CD、Jenkins、GitHub Actions"
+    },
+    {
+      "label": "自动化运维",
+      "text": "Ansible、Python、Shell、PowerShell"
     },
     {
       "label": "数据库与缓存",
-      "text": "MySQL、Redis、PostgreSQL。编写 MySQL 备份脚本，参与数据库迁移和 SQL 性能排查。"
+      "text": "MySQL、Redis、PostgreSQL"
     },
     {
-      "label": "虚拟化与桌面云",
-      "text": "负责深信服桌面云平台的容量评估、升级与扩容，支持 Windows 办公桌面及 NVIDIA GPU 图形桌面。"
+      "label": "监控与日志",
+      "text": "Prometheus、Zabbix、Graylog、Elasticsearch"
     },
     {
-      "label": "运维开发",
-      "text": "使用 Python、Shell、PowerShell 编写自动化脚本，使用 Django 开发后端接口并对接云服务 API。"
+      "label": "网络与服务",
+      "text": "Nginx、DNS、TCP/IP、负载均衡"
     },
     {
-      "label": "AI 辅助开发",
-      "text": "使用 Codex、Claude Code 辅助编写和审查脚本、分析日志。在 AI 编程工具的辅助下，使用 Go 开发后端功能，使用 React 和 Next.js 开发 Web 应用。"
+      "label": "应用开发",
+      "text": "Django、FastAPI、Go、Vue、React、Next.js"
+    },
+    {
+      "label": "AI",
+      "text": "Codex、Claude Code、MCP、Skills"
     }
   ],
   "experiences": [

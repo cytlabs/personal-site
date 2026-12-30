@@ -199,7 +199,15 @@ test('web resume includes current personal details and concise experience titles
   const approved = JSON.parse(fs.readFileSync(path.join(root, 'content/resume.json')));
   assert.deepEqual([...doc.querySelectorAll('#resume-summary p')].map(e => e.textContent), approved.summary);
   assert.deepEqual([...doc.querySelectorAll('.resume-capabilities dd')].map(e => e.textContent), approved.capabilities.map(x => x.text));
-  assert.match(doc.querySelector('#resume-capabilities').textContent, /MySQL、Redis、PostgreSQL。/);
+  const skills = Object.fromEntries([...doc.querySelectorAll('.resume-capabilities dt')].map(dt => [dt.textContent, dt.nextElementSibling.textContent]));
+  assert.equal(skills['云平台'], '阿里云、AWS');
+  assert.match(skills['监控与日志'], /Zabbix/);
+  assert.equal(skills['数据库与缓存'], 'MySQL、Redis、PostgreSQL');
+  assert.equal(skills.AI, 'Codex、Claude Code、MCP、Skills');
+  const englishSkills = documentAt('en/about').querySelector('.resume-capabilities').textContent;
+  assert.match(englishSkills, /Alibaba Cloud, AWS/);
+  assert.match(englishSkills, /Codex, Claude Code, MCP, Skills/);
+  assert.doesNotMatch(englishSkills, /、/);
   assert.equal(doc.querySelectorAll('#resume-projects strong').length, 8);
   assert.equal(doc.querySelectorAll('#resume-projects a').length, 0);
   assert.deepEqual([...doc.querySelectorAll('#resume-experience time')].map(el => el.dateTime),

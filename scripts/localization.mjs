@@ -68,6 +68,10 @@ export function createLocalizer(dictionary, { base = '', origin = '', posts = {}
       if (node.parentElement?.closest('script, style, pre, code')) continue;
       node.textContent = text(node.textContent);
     }
+    // Technology lists may contain only product names and Chinese separators.
+    for (const item of doc.querySelectorAll('.resume-capabilities dd')) {
+      item.textContent = item.textContent.replaceAll('、', ', ');
+    }
     for (const element of doc.querySelectorAll('*')) {
       for (const attribute of ['title', 'aria-label', 'placeholder', 'alt', 'content']) {
         if (element.hasAttribute(attribute)) element.setAttribute(attribute, text(element.getAttribute(attribute)));
