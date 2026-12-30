@@ -192,7 +192,7 @@ test('web resume includes current personal details and concise experience titles
   assert.equal(doc.querySelector('.resume-contact a[href="https://www.xiamu.cc/"]').textContent, 'xiamu.cc');
   assert.equal(doc.querySelectorAll('.resume-contact .resume-contact-icon').length, 7);
   assert.deepEqual([...doc.querySelector('.resume-contact').children].map(el => el.textContent),
-    ['男', '27 岁', '7 年经验', 'cytlabss@gmail.com', 'xiamudewx', 'github.com/cytlabs', 'xiamu.cc']);
+    ['男', '27 岁', '7 年', 'cytlabss@gmail.com', 'xiamudewx', 'github.com/cytlabs', 'xiamu.cc']);
   assert.ok([...doc.querySelector('.resume-contact').children].every(el => el.title && el.getAttribute('aria-label')));
   assert.deepEqual([...doc.querySelectorAll('.resume-section h2')].map(e => e.textContent),
     ['个人简介', '专业技能', '工作经历', '代表项目']);
