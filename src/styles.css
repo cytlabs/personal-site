@@ -260,6 +260,8 @@
 /* Print the resume document; website navigation and controls stay on screen. */
 @media print{
  @page{size:A4;margin:15mm}
+ @page resume{size:A4;margin:12mm 13mm}
+ .resume-page{page:resume}
  html:has(.resume-page){color-scheme:light;scroll-behavior:auto}
  .resume-page{--bg:#fff;--paper:#fff;--ink:#222;--text:#222;--muted:#555;--line:#ccc;background:#fff!important;color:#222!important}
  .resume-page .site-header,.resume-page .site-footer,.resume-page .skip-link,.resume-page .resume-toolbar,.resume-page .resume-export-status{display:none!important}
@@ -270,19 +272,36 @@
  .resume-page .resume-contact{justify-content:center;gap:5pt 0;font-size:8.5pt;padding-bottom:12pt;line-height:1.6;color:#555!important}
  .resume-page .resume-contact>*{padding:0 6pt;border-left:1px solid #ccc}
  .resume-page .resume-contact>:first-child{border-left:0}
- .resume-page .resume-section{padding-top:12pt;margin-bottom:16pt;break-inside:auto}
+ .resume-page .resume-section{padding-top:8pt;margin-bottom:10pt;break-inside:auto}
  .resume-page .resume-header+.resume-section{border-top:0;padding-top:0}
- .resume-page .resume-section-heading{margin-bottom:10pt;break-after:avoid}
+ .resume-page .resume-section-heading{margin-bottom:8pt;break-after:avoid}
  .resume-page .resume-section h2{font-size:13pt;margin:0;break-after:avoid}
- .resume-page .resume-entry{margin-bottom:14pt;break-inside:avoid;page-break-inside:avoid}
+ /* Let a section start in the remaining space, keeping each bullet intact. */
+ .resume-page .resume-entry{margin-bottom:8pt;break-inside:avoid}
+ .resume-page .resume-entry:first-of-type{break-inside:auto}
+ .resume-page .resume-entry p,.resume-page .resume-section>p{font-size:10pt;line-height:1.5}
+ .resume-page .resume-section>p+p{margin-top:5pt}
+ .resume-page .resume-entry p{break-after:avoid}
  .resume-page .resume-entry-heading{display:flex;align-items:baseline;gap:8pt 14pt;break-after:avoid}
  .resume-page .resume-entry h3{font-size:11pt;line-height:1.55;margin-bottom:4pt}
  .resume-page .resume-date{display:inline;font-size:9pt;margin-bottom:0;line-height:1.55;color:#555!important}
  .resume-page .resume-project-description{font-size:10.5pt;line-height:1.55;margin:5pt 0 6pt;break-after:avoid}
  .resume-page .resume-role{font-size:9pt;line-height:1.55;margin-bottom:5pt;break-after:avoid;color:#555!important}
- .resume-page .resume-entry ul{font-size:10.5pt;line-height:1.55;margin-top:5pt}
- .resume-page .resume-entry li{margin-bottom:4pt;orphans:2;widows:2}
- .resume-page .resume-capabilities>div{grid-template-columns:78pt minmax(0,1fr);gap:10pt;font-size:10.5pt;line-height:1.55;margin-bottom:7pt;break-inside:avoid}
+ .resume-page .resume-entry ul{font-size:10pt;line-height:1.43;margin:3pt 0 0}
+ .resume-page .resume-entry li{margin-bottom:2pt;break-inside:avoid;orphans:2;widows:2}
+ .resume-page .resume-capabilities>div{grid-template-columns:78pt minmax(0,1fr);gap:10pt;font-size:10.5pt;line-height:1.5;margin-bottom:6pt;break-inside:avoid}
+ /* English descriptions wrap onto more lines than their Chinese counterparts. */
+ html[lang=en] .resume-page .resume-contact{row-gap:2pt}
+ html[lang=en] .resume-page .resume-contact::before{content:"";order:1;flex-basis:100%}
+ html[lang=en] .resume-page .resume-contact>:nth-child(n+4){order:2}
+ html[lang=en] .resume-page .resume-contact>:nth-child(4){border-left:0}
+ html[lang=en] .resume-page .resume-entry p,
+ html[lang=en] .resume-page .resume-section>p,
+ html[lang=en] .resume-page .resume-entry ul,
+ html[lang=en] .resume-page .resume-capabilities>div{font-size:9.5pt;line-height:1.32}
+ html[lang=en] .resume-page .resume-capabilities>div{margin-bottom:4pt}
+ html[lang=en] .resume-page .resume-entry{margin-bottom:6pt}
+ html[lang=en] .resume-page .resume-entry li{margin-bottom:1.5pt}
  .resume-page a{color:#222!important;text-decoration:none}
 }
 
@@ -327,9 +346,6 @@ html[lang=en] .about-aside{overflow-wrap:anywhere}
 .resume-section>p+p{margin-top:10px}
 .resume-entry p{margin:0;line-height:1.85}
 .resume-entry strong{font-weight:600}
-@media print{
- .resume-page .resume-entry p,.resume-page .resume-section>p{font-size:10pt;line-height:1.5}
-}
 .is-exploring .room-fallback{display:none}
 @media(min-width:621px) and (max-width:900px){
  .site-header{margin-inline:24px;gap:16px}
